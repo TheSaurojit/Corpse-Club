@@ -21,7 +21,6 @@ import {
   getPs5Rate,
   formatCurrency,
 } from "@/lib/pricing";
-import Gta6BillingSection from "@/components/admin/Gta6BillingSection";
 
 export default function AdminBillingCreatePage() {
   const router = useRouter();
@@ -179,28 +178,6 @@ export default function AdminBillingCreatePage() {
     setTempPs5Qty(1);
     reactToast.info(
       `Added PS5 ${tempController} (${tempDuration}m × ${Math.max(1, tempPs5Qty)})`,
-      { autoClose: 2000 }
-    );
-  };
-
-  // Handler: GTA 6 Event Sessions (Remove when event ends)
-  const handleAddGta6Session = (session: {
-    controller: string;
-    duration: number;
-    unitPrice: number;
-    quantity: number;
-  }) => {
-    setSelectedPs5Sessions((prev) => [
-      ...prev,
-      {
-        controller: session.controller as any,
-        duration: session.duration as any,
-        unitPrice: session.unitPrice,
-        quantity: session.quantity,
-      },
-    ]);
-    reactToast.info(
-      `Added GTA 6 Pass (${session.duration}m × ${session.quantity} = ₹${session.unitPrice * session.quantity})`,
       { autoClose: 2000 }
     );
   };
@@ -796,9 +773,6 @@ export default function AdminBillingCreatePage() {
                 </div>
               </div>
 
-              {/* ─── GTA 6 EVENT PS5 SESSIONS (REMOVE WHEN EVENT ENDS) ─── */}
-              <Gta6BillingSection onAddSession={handleAddGta6Session} />
-
               {/* 2. PS5 Sessions Builder */}
               <div className="rounded-2xl border border-white/10 bg-[#111116]/90 p-5 shadow-xl backdrop-blur-xl">
                 <div className="flex items-center justify-between">
@@ -835,8 +809,8 @@ export default function AdminBillingCreatePage() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
-                    {([20, 40, 60] as Ps5Duration[]).map((dur) => (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {([20, 30, 40, 60] as Ps5Duration[]).map((dur) => (
                       <button
                         key={dur}
                         type="button"

@@ -161,7 +161,7 @@ export default function HomePage() {
       {/* ── Rates ────────────────────────────────────────────── */}
       <section className="funk-rates" id="rates">
         <div><span>03 / Walk in, power up</span><h2>KEEP IT<br /><em>SIMPLE.</em></h2></div>
-        <article className="funk-rate-card"><p>Starting from</p><strong>₹60</strong><span>per 20-minute solo session</span><hr /><div><b>Solo pod</b><em>₹60 / 20 min</em><b>Duo pod</b><em>₹110 / 20 min</em></div><Link href="/book">Find your time <i>↗</i></Link></article>
+        <article className="funk-rate-card"><p>Starting from</p><strong>₹80</strong><span>per 20-minute solo session</span><hr /><div><b>Solo pod</b><em>₹80 / 20 min</em><b>Duo pod</b><em>₹120 / 20 min</em></div><Link href="/book">Find your time <i>↗</i></Link></article>
       </section>
 
       {/* ── PS5 Pricing ───────────────────────────────────────── */}
@@ -172,9 +172,10 @@ export default function HomePage() {
         </div>
         <div className="funk-ps5__grid">
           {[
-            { slot: '01', duration: '20 MINUTES', single: '₹60', extra: '+₹50' },
-            { slot: '02', duration: '40 MINUTES', single: '₹130', extra: '+₹50' },
-            { slot: '03', duration: '60 MINUTES', single: '₹150', extra: '+₹50' },
+            { slot: '01', duration: '20 MINUTES', single: '₹80',  extra: '+₹40' },
+            { slot: '02', duration: '30 MINUTES', single: '₹120', extra: '+₹40' },
+            { slot: '03', duration: '40 MINUTES', single: '₹170', extra: '+₹50' },
+            { slot: '04', duration: '60 MINUTES', single: '₹200', extra: '+₹50' },
           ].map((tier) => (
             <article className="funk-ps5__card" key={tier.slot}>
               <div className="funk-ps5__card-top">

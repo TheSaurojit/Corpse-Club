@@ -33,13 +33,13 @@ export default function BookingHubPage() {
   const [bookedSlotsByPodCache, setBookedSlotsByPodCache] = useState<Record<string, Record<string, number[]>>>({});
   const [holidayDatesCache, setHolidayDatesCache] = useState<string[]>([]);
 
-  // Sync live slot availability counts across calendar horizon (14 days for GTA 6 window)
+  // Sync live slot availability counts across calendar horizon (5-day rolling window)
   useEffect(() => {
     setIsLoadingDates(true);
     const now = new Date();
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-    getBookingHubInitialDataAction(14, todayStr)
+    getBookingHubInitialDataAction(5, todayStr)
       .then((data) => {
         if (data.success && data.dates.length > 0) {
           setAvailableDates(data.dates);
@@ -65,14 +65,14 @@ export default function BookingHubPage() {
           );
           setAvailabilityResult(initialBlocks);
         } else {
-          const fallback = getAvailableDates(14, [], todayStr);
+          const fallback = getAvailableDates(5, [], todayStr);
           setAvailableDates(fallback);
           if (fallback.length > 0) setSelectedDate(fallback[0].dateString);
         }
       })
       .catch((err) => {
         console.error('Error fetching initial booking hub data:', err);
-        const fallback = getAvailableDates(14, [], todayStr);
+        const fallback = getAvailableDates(5, [], todayStr);
         setAvailableDates(fallback);
         if (fallback.length > 0) setSelectedDate(fallback[0].dateString);
       })
@@ -396,7 +396,7 @@ export default function BookingHubPage() {
         });
 
         // Re-sync slot availability so background view updates in 1 round-trip
-        getBookingHubInitialDataAction(14).then((data) => {
+        getBookingHubInitialDataAction(5).then((data) => {
           if (data.success) {
             setAvailableDates(data.dates);
             setBookedSlotsCache(data.bookedSlotsByDate);
@@ -420,7 +420,7 @@ export default function BookingHubPage() {
               `The slot (${timeRange}) on ${formattedDate} has already been booked on all available PS5 stations.`,
           });
           // Refresh live slot availability immediately in 1 round-trip
-          getBookingHubInitialDataAction(14).then((data) => {
+          getBookingHubInitialDataAction(5).then((data) => {
             if (data.success) {
               setAvailableDates(data.dates);
               setBookedSlotsCache(data.bookedSlotsByDate);
@@ -607,23 +607,27 @@ export default function BookingHubPage() {
             <div className="space-y-2">
               <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
                 <span className="text-[var(--g400)]">20 Mins Session</span>
-                <span className="font-bold text-white">₹60 INR</span>
+                <span className="font-bold text-white">₹80 INR</span>
+              </div>
+              <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
+                <span className="text-[var(--g400)]">30 Mins Session</span>
+                <span className="font-bold text-white">₹120 INR</span>
               </div>
               <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
                 <span className="text-[var(--g400)]">40 Mins Session</span>
-                <span className="font-bold text-white">₹130 INR</span>
+                <span className="font-bold text-white">₹170 INR</span>
               </div>
               <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
                 <span className="text-[var(--g400)]">60 Mins (1 Hour)</span>
-                <span className="font-bold text-white">₹150 INR</span>
+                <span className="font-bold text-white">₹200 INR</span>
               </div>
               <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
                 <span className="text-[var(--g400)]">120 Mins (2 Hours)</span>
-                <span className="font-bold text-white">₹300 INR</span>
+                <span className="font-bold text-white">₹400 INR</span>
               </div>
               <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
                 <span className="text-[var(--g400)]">180 Mins (3 Hours)</span>
-                <span className="font-bold text-white">₹450 INR</span>
+                <span className="font-bold text-white">₹600 INR</span>
               </div>
             </div>
           </div>
@@ -637,23 +641,27 @@ export default function BookingHubPage() {
             <div className="space-y-2">
               <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
                 <span className="text-[var(--g400)]">20 Mins Session</span>
-                <span className="font-bold text-white">₹110 INR</span>
+                <span className="font-bold text-white">₹120 INR</span>
+              </div>
+              <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
+                <span className="text-[var(--g400)]">30 Mins Session</span>
+                <span className="font-bold text-white">₹160 INR</span>
               </div>
               <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
                 <span className="text-[var(--g400)]">40 Mins Session</span>
-                <span className="font-bold text-white">₹180 INR</span>
+                <span className="font-bold text-white">₹220 INR</span>
               </div>
               <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
                 <span className="text-[var(--g400)]">60 Mins (1 Hour)</span>
-                <span className="font-bold text-white">₹200 INR</span>
+                <span className="font-bold text-white">₹250 INR</span>
               </div>
               <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
                 <span className="text-[var(--g400)]">120 Mins (2 Hours)</span>
-                <span className="font-bold text-white">₹400 INR</span>
+                <span className="font-bold text-white">₹500 INR</span>
               </div>
               <div className="flex justify-between p-2 rounded bg-black border border-[#1a1a1a]">
                 <span className="text-[var(--g400)]">180 Mins (3 Hours)</span>
-                <span className="font-bold text-white">₹600 INR</span>
+                <span className="font-bold text-white">₹750 INR</span>
               </div>
             </div>
           </div>
@@ -753,7 +761,7 @@ export default function BookingHubPage() {
                         STEP 01 // CHOOSE BOOKING DATE
                       </h3>
                       <p className="text-[11px] text-[var(--g400)] mt-0.5 font-sans">
-                        Reservations are open for upcoming dates, including the GTA 6 Launch Special (Nov 19–30).
+                        Reservations are open for today and the next 4 days (5-day rolling window).
                       </p>
                     </div>
                     <span className="text-[10px] text-[var(--red)] uppercase font-mono">DATES AVAILABLE</span>
@@ -1135,7 +1143,7 @@ export default function BookingHubPage() {
                         div className="mt-3 pt-3 border-t border-[var(--g200)] flex justify-between items-center">
                         <span className="text-[var(--g400)]">For {selectedDuration} Mins</span>
                         <span className="text-xl font-bold text-white">
-                          ₹{selectedDuration ? getPriceForDuration(selectedDuration, 1) : 60} INR
+                          ₹{selectedDuration ? getPriceForDuration(selectedDuration, 1) : 80} INR
                         </span>
                       </div>
                     </button>
@@ -1159,7 +1167,7 @@ export default function BookingHubPage() {
                       <div className="mt-3 pt-3 border-t border-[var(--g200)] flex justify-between items-center">
                         <span className="text-[var(--g400)]">For {selectedDuration} Mins</span>
                         <span className="text-xl font-bold text-white">
-                          ₹{selectedDuration ? getPriceForDuration(selectedDuration, 2) : 110} INR
+                          ₹{selectedDuration ? getPriceForDuration(selectedDuration, 2) : 120} INR
                         </span>
                       </div>
                     </button>

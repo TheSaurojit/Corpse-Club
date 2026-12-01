@@ -155,7 +155,7 @@ export interface BookingHubInitialData {
  * and fetches all booked slots for both PS5 stations across all 5 dates in a SINGLE database query round-trip.
  */
 export async function getBookingHubInitialDataAction(
-  daysCount: number = 14,
+  daysCount: number = 5,
   baseDateStr?: string
 ): Promise<BookingHubInitialData> {
   try {

@@ -66,7 +66,7 @@ export interface BookingDate {
   availableCount?: number;
 }
 
-export type DurationMinutes = 20 | 40 | 60 | 120 | 180;
+export type DurationMinutes = 20 | 30 | 40 | 60 | 120 | 180;
 
 export interface DurationOption {
   value: DurationMinutes;
@@ -78,6 +78,7 @@ export interface DurationOption {
 
 export const DURATION_OPTIONS: DurationOption[] = [
   { value: 20, label: '20 Mins', slotsCount: 2, description: '20-Minute Blitz Session', badge: 'QUICK RUN' },
+  { value: 30, label: '30 Mins', slotsCount: 3, description: '30-Minute Standard Session', badge: 'HALF HOUR' },
   { value: 40, label: '40 Mins', slotsCount: 4, description: '40-Minute Match Session', badge: 'POPULAR' },
   { value: 60, label: '1 Hour', slotsCount: 6, description: '60-Minute Full Gaming Hour', badge: 'FULL SESSION' },
   { value: 120, label: '2 Hours', slotsCount: 12, description: '120-Minute Marathon Session', badge: 'MARATHON' },
@@ -476,14 +477,15 @@ export function formatSlotRange(
 }
 
 // Official Controller Pricing Matrix in INR (Regular Days):
-// 1 Controller: 20m -> ₹60, 40m -> ₹130, 60m (1h) -> ₹150, 120m (2h) -> ₹300, 180m (3h) -> ₹450
-// 2 Controller: 20m -> ₹110, 40m -> ₹180, 60m (1h) -> ₹200, 120m (2h) -> ₹400, 180m (3h) -> ₹600
+// 1 Controller: 20m -> ₹80, 30m -> ₹120, 40m -> ₹170, 60m (1h) -> ₹200, 120m (2h) -> ₹400, 180m (3h) -> ₹600
+// 2 Controller: 20m -> ₹120, 30m -> ₹160, 40m -> ₹220, 60m (1h) -> ₹250, 120m (2h) -> ₹500, 180m (3h) -> ₹750
 export const PRICING_MATRIX: Record<number, { 1: number; 2: number }> = {
-  20: { 1: 60, 2: 110 },
-  40: { 1: 130, 2: 180 },
-  60: { 1: 150, 2: 200 },
-  120: { 1: 300, 2: 400 },
-  180: { 1: 450, 2: 600 },
+  20: { 1: 80, 2: 120 },
+  30: { 1: 120, 2: 160 },
+  40: { 1: 170, 2: 220 },
+  60: { 1: 200, 2: 250 },
+  120: { 1: 400, 2: 500 },
+  180: { 1: 600, 2: 750 },
 };
 
 // GTA 6 Launch Special Pricing in INR: ₹299 (1h), ₹599 (2h), ₹899 (3h) (controllers included)
