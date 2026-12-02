@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { getAdminSessionAction } from './admin-auth';
+import { canAccessRoute } from '@/lib/rbac';
 
 export interface MenuItemData {
   id: number;
@@ -43,8 +44,8 @@ export async function createMenuItemAction(data: {
 }> {
   try {
     const session = await getAdminSessionAction();
-    if (!session.isAuthenticated) {
-      return { success: false, error: 'Unauthorized. Admin session required.' };
+    if (!session.isAuthenticated || !canAccessRoute(session.role, '/admin/menu')) {
+      return { success: false, error: 'Unauthorized. Admin access required.' };
     }
 
     if (!data.name || !data.name.trim()) {
@@ -88,8 +89,8 @@ export async function updateMenuItemAction(
 }> {
   try {
     const session = await getAdminSessionAction();
-    if (!session.isAuthenticated) {
-      return { success: false, error: 'Unauthorized. Admin session required.' };
+    if (!session.isAuthenticated || !canAccessRoute(session.role, '/admin/menu')) {
+      return { success: false, error: 'Unauthorized. Admin access required.' };
     }
 
     const item = await prisma.menuItem.update({
@@ -116,8 +117,8 @@ export async function deleteMenuItemAction(id: number): Promise<{
 }> {
   try {
     const session = await getAdminSessionAction();
-    if (!session.isAuthenticated) {
-      return { success: false, error: 'Unauthorized. Admin session required.' };
+    if (!session.isAuthenticated || !canAccessRoute(session.role, '/admin/menu')) {
+      return { success: false, error: 'Unauthorized. Admin access required.' };
     }
 
     await prisma.menuItem.delete({
@@ -140,7 +141,7 @@ export async function toggleMenuItemStockAction(
 }> {
   try {
     const session = await getAdminSessionAction();
-    if (!session.isAuthenticated) {
+    if (!session.isAuthenticated || !canAccessRoute(session.role, '/admin/menu')) {
       return { success: false, error: 'Unauthorized.' };
     }
 

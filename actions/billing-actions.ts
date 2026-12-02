@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { getAdminSessionAction } from './admin-auth';
+import { canAccessRoute } from '@/lib/rbac';
 import { getPs5Rate, ControllerMode, Ps5Duration } from '@/lib/pricing';
 
 export interface BillingPs5SessionInput {
@@ -374,7 +375,7 @@ export async function updateBillAction(
 }> {
   try {
     const session = await getAdminSessionAction();
-    if (!session.isAuthenticated) {
+    if (!session.isAuthenticated || !canAccessRoute(session.role, '/admin/billing')) {
       return { success: false, error: 'Unauthorized.' };
     }
 
@@ -532,7 +533,7 @@ export async function deleteBillAction(id: string): Promise<{
 }> {
   try {
     const session = await getAdminSessionAction();
-    if (!session.isAuthenticated) {
+    if (!session.isAuthenticated || !canAccessRoute(session.role, '/admin/billing')) {
       return { success: false, error: 'Unauthorized.' };
     }
 

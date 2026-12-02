@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { verifyAdminJwt } from '@/lib/jwt';
+import { canAccessRoute, getDefaultRoute } from '@/lib/rbac';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -25,6 +26,13 @@ export async function middleware(request: NextRequest) {
       const response = NextResponse.redirect(loginUrl);
       response.cookies.delete('corpse_admin_session');
       return response;
+    }
+
+    // Role-based route authorization
+    const role = payload.role === 'staff' ? 'staff' : 'admin';
+    if (!canAccessRoute(role, pathname)) {
+      const fallbackUrl = new URL(getDefaultRoute(role), request.url);
+      return NextResponse.redirect(fallbackUrl);
     }
   }
 

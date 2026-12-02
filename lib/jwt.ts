@@ -2,6 +2,7 @@
  * Zero-dependency Web Crypto JWT signing and verification utility
  * 100% compatible with Next.js Edge Middleware, Server Actions, and Node.js runtimes.
  */
+import type { UserRole } from '@/lib/rbac';
 
 const DEFAULT_SECRET = 'corpse-club-cyber-lounge-super-secret-jwt-key-2026-v2';
 
@@ -69,7 +70,7 @@ async function getCryptoKey(secret: string): Promise<CryptoKey> {
 export interface AdminJwtPayload {
   email: string;
   name: string;
-  role: 'admin';
+  role: UserRole;
   iat: number;
   exp: number;
 }
@@ -78,7 +79,7 @@ export interface AdminJwtPayload {
  * Signs a custom JWT with HMAC-SHA256
  */
 export async function signAdminJwt(
-  data: { email: string; name?: string },
+  data: { email: string; name?: string; role: UserRole },
   expiresInDays = 7
 ): Promise<string> {
   const header = { alg: 'HS256', typ: 'JWT' };
@@ -86,7 +87,7 @@ export async function signAdminJwt(
   const payload: AdminJwtPayload = {
     email: data.email.toLowerCase().trim(),
     name: data.name || 'Lounge Admin',
-    role: 'admin',
+    role: data.role,
     iat: now,
     exp: now + expiresInDays * 24 * 60 * 60,
   };

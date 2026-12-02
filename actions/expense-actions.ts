@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { getAdminSessionAction } from './admin-auth';
+import { canAccessRoute } from '@/lib/rbac';
 
 export interface ExpenseRecord {
   id: number;
@@ -58,8 +59,8 @@ export async function createExpenseAction(data: {
 }> {
   try {
     const session = await getAdminSessionAction();
-    if (!session.isAuthenticated) {
-      return { success: false, error: 'Unauthorized. Admin session required.' };
+    if (!session.isAuthenticated || !canAccessRoute(session.role, '/admin/expenses')) {
+      return { success: false, error: 'Unauthorized. Admin access required.' };
     }
 
     if (!data.title || !data.title.trim()) {
@@ -134,7 +135,7 @@ export async function updateExpenseAction(
 }> {
   try {
     const session = await getAdminSessionAction();
-    if (!session.isAuthenticated) {
+    if (!session.isAuthenticated || !canAccessRoute(session.role, '/admin/expenses')) {
       return { success: false, error: 'Unauthorized.' };
     }
 
@@ -172,7 +173,7 @@ export async function deleteExpenseAction(id: number): Promise<{
 }> {
   try {
     const session = await getAdminSessionAction();
-    if (!session.isAuthenticated) {
+    if (!session.isAuthenticated || !canAccessRoute(session.role, '/admin/expenses')) {
       return { success: false, error: 'Unauthorized.' };
     }
 

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { signInWithPopup, signOut } from 'firebase/auth';
 import { auth, googleProvider } from '@/lib/firebase';
 import { verifyAdminAction, getAdminSessionAction } from '@/actions/admin-auth';
+import { canAccessRoute, getDefaultRoute } from '@/lib/rbac';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -13,7 +14,7 @@ export default function AdminLoginPage() {
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [userEmail, setUserEmail] = useState<string>('');
 
-  // If already logged in with valid session cookie, redirect to /admin
+  // If already logged in with valid session cookie, redirect to an authorized route
   useEffect(() => {
     getAdminSessionAction().then((session) => {
       if (session.isAuthenticated) {
@@ -21,7 +22,12 @@ export default function AdminLoginPage() {
           typeof window !== 'undefined'
             ? new URLSearchParams(window.location.search).get('redirect')
             : null;
-        router.push(redirect || '/admin');
+        const role = session.role || 'admin';
+        const target =
+          redirect && canAccessRoute(role, redirect)
+            ? redirect
+            : getDefaultRoute(role);
+        router.push(target);
       }
     });
   }, [router]);
@@ -62,12 +68,17 @@ export default function AdminLoginPage() {
         return;
       }
 
-      // 4. Authorized Admin -> Proceed to Lounge Admin Console
+      // 4. Authorized User -> Proceed to an authorized route for their role
       const redirect =
         typeof window !== 'undefined'
           ? new URLSearchParams(window.location.search).get('redirect')
           : null;
-      router.push(redirect || '/admin');
+      const role = verification.admin?.role || 'admin';
+      const target =
+        redirect && canAccessRoute(role, redirect)
+          ? redirect
+          : getDefaultRoute(role);
+      router.push(target);
     } catch (err: unknown) {
       console.error('Sign-in error:', err);
       const msg = err instanceof Error ? err.message : 'Google authentication failed';

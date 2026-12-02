@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { getAdminSessionAction } from './admin-auth';
+import { canAccessRoute } from '@/lib/rbac';
 
 export interface MoneyAdjustmentRecord {
   id: number;
@@ -60,8 +61,8 @@ export async function createMoneyAdjustmentAction(data: {
 }> {
   try {
     const session = await getAdminSessionAction();
-    if (!session.isAuthenticated) {
-      return { success: false, error: 'Unauthorized. Admin session required.' };
+    if (!session.isAuthenticated || !canAccessRoute(session.role, '/admin/adjustments')) {
+      return { success: false, error: 'Unauthorized. Admin access required.' };
     }
 
     const fromAcc = data.fromAccount?.toLowerCase().trim();
@@ -136,7 +137,7 @@ export async function deleteMoneyAdjustmentAction(id: number): Promise<{
 }> {
   try {
     const session = await getAdminSessionAction();
-    if (!session.isAuthenticated) {
+    if (!session.isAuthenticated || !canAccessRoute(session.role, '/admin/adjustments')) {
       return { success: false, error: 'Unauthorized.' };
     }
 

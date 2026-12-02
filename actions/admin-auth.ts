@@ -4,12 +4,14 @@ import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { signAdminJwt, verifyAdminJwt } from '@/lib/jwt';
 import { verifyFirebaseIdToken } from '@/lib/firebase-admin';
+import { canAccessRoute, type UserRole } from '@/lib/rbac';
 
 export interface AdminAuthResult {
   authorized: boolean;
   admin?: {
     email: string;
     name?: string | null;
+    role: UserRole;
   };
   error?: string;
 }
@@ -65,11 +67,13 @@ export async function verifyAdminAction(
       };
     }
 
-    // 4. Issue cryptographically signed custom JWT embedding email and name
+    // 4. Issue cryptographically signed custom JWT embedding email, name, and role
     const adminName = adminRecord.name || verifiedUser.name || 'Lounge Admin';
+    const userRole: UserRole = adminRecord.role === 'staff' ? 'staff' : 'admin';
     const token = await signAdminJwt({
       email: adminRecord.email,
       name: adminName,
+      role: userRole,
     });
 
     // 5. Set secure HTTP-only session cookie containing the custom JWT
@@ -87,6 +91,7 @@ export async function verifyAdminAction(
       admin: {
         email: adminRecord.email,
         name: adminName,
+        role: userRole,
       },
     };
   } catch (err: unknown) {
@@ -105,6 +110,7 @@ export async function getAdminSessionAction(): Promise<{
   isAuthenticated: boolean;
   email?: string;
   name?: string;
+  role?: UserRole;
 }> {
   try {
     const cookieStore = await cookies();
@@ -120,14 +126,40 @@ export async function getAdminSessionAction(): Promise<{
       return { isAuthenticated: false };
     }
 
+    const role: UserRole = payload.role === 'staff' ? 'staff' : 'admin';
+
     return {
       isAuthenticated: true,
       email: payload.email,
       name: payload.name,
+      role,
     };
   } catch {
     return { isAuthenticated: false };
   }
+}
+
+/**
+ * Verifies the current session is authenticated and authorized for `route`
+ * based on `lib/rbac.ts`. Throws an error if unauthorized.
+ */
+export async function requireRouteAccess(route: string): Promise<{
+  email: string;
+  name: string;
+  role: UserRole;
+}> {
+  const session = await getAdminSessionAction();
+  if (!session.isAuthenticated || !session.email || !session.role) {
+    throw new Error('Unauthorized: Admin session required.');
+  }
+  if (!canAccessRoute(session.role, route)) {
+    throw new Error(`Forbidden: Role "${session.role}" cannot access ${route}.`);
+  }
+  return {
+    email: session.email,
+    name: session.name || 'Lounge Admin',
+    role: session.role,
+  };
 }
 
 /**

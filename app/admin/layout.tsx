@@ -7,6 +7,7 @@ import { ReactNode, useState, useEffect } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { getAdminSessionAction, logoutAdminAction } from "@/actions/admin-auth";
+import { canAccessRoute, getDefaultRoute, type UserRole } from "@/lib/rbac";
 import NotificationButton from "@/components/admin/NotificationButton";
 import "./globals.css";
 
@@ -62,6 +63,7 @@ export default function AdminLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [adminName, setAdminName] = useState<string>("");
   const [adminEmail, setAdminEmail] = useState<string>("");
+  const [userRole, setUserRole] = useState<UserRole | null>(null);
 
   // PWA states
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -74,6 +76,7 @@ export default function AdminLayout({
       if (session.isAuthenticated) {
         setAdminName(session.name || "Admin");
         setAdminEmail(session.email || "");
+        setUserRole(session.role || "admin");
       } else {
         router.push("/login");
       }
@@ -233,7 +236,7 @@ export default function AdminLayout({
               <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-6">
 
                 <Link
-                  href="/admin"
+                  href={getDefaultRoute(userRole)}
                   className="flex items-center gap-3"
                   onClick={() => setSidebarOpen(false)}
                 >
@@ -270,7 +273,9 @@ export default function AdminLayout({
                   Management
                 </p>
 
-                {navigation.map((item) => {
+                {navigation
+                  .filter((item) => (userRole ? canAccessRoute(userRole, item.href) : false))
+                  .map((item) => {
                   const active = isActive(item.href);
 
                   return (

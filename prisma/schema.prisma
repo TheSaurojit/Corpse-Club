@@ -10,10 +10,16 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  admin
+  staff
+}
+
 model Admin {
   id                Int                     @id @default(autoincrement())
   email             String                  @unique
   name              String?
+  role              Role                    @default(admin)
   createdAt         DateTime                @default(now()) @map("created_at")
   updatedBookings   Booking[]               @relation("AdminUpdatedBookings")
   calledBookings    Booking[]               @relation("AdminCalledBookings")
