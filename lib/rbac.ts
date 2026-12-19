@@ -15,7 +15,7 @@ export type UserRole = 'admin' | 'staff';
  */
 export const ROLE_PERMISSIONS: Record<UserRole, string[] | '*'> = {
   admin: '*',
-  staff: ['/admin/bookings'],
+  staff: ['/admin/bookings','/admin/expenses'],
 };
 
 /**

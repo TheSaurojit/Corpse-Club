@@ -46,3 +46,4 @@ next-env.d.ts
 admin-sdk.json
 
 neon_init.sql
+/exports/
